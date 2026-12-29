@@ -1,0 +1,95 @@
+# Source of the tests module's catalog (`fs-blueprint commands`): test cases, their rows, suites and results as DATA on the object layer.
+# Shape (plan fs-environment §7.2): a case names WHAT it tests (program, crate, file) and holds a TABLE of row objects (inputs, expected); no free Rust text
+# lives in the database (a hand-written test file stays in its crate and a case may only REFERENCE it, `reference_file`). A generator operator writes a
+# suite into a marked, generated test file whose header carries the digest of the database content; a check refuses a differing or hand-edited file
+# (second head, not here). Running is fs-module-build (local) or fs-module-runners; a result is its own kind because one build run runs many cases.
+# 0.1.0 DECLARES NO NATIVES: the kinds and their create/update/delete words only. Every kind carries `ai_access = "no"` (fail closed); a case of kind
+# `security` allows an AI actor Read at most (card: the sheet has no per-record ceiling word yet).
+module = "tests"
+contract = "test"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["tests"]
+commands = []
+host = ">= 0.4"
+# a test belongs to its owner alone until a `sees` key says more
+rights = "owner-only"
+
+[[kinds]]
+kind = "test-cases"
+ai_access = "no"
+object = "TestCase"
+names = "title"
+label = "tests.case"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+words = [
+  { word = "create", human_only = true },
+  { word = "update", human_only = true },
+  { word = "delete", human_only = true, expect = "required", ask = "tests.ask.delete-case" },
+]
+field = [
+  { name = "title", basic = "text", required = true, label = "tests.case.title" },
+  # what the case tests: the program, the crate and the file (each by its name; one target)
+  { name = "program", basic = "text", label = "tests.case.program" },
+  { name = "crate", basic = "text", label = "tests.case.crate" },
+  { name = "file", basic = "text", label = "tests.case.file" },
+  # the kind of the case is a key of the registry of test kinds (unit, integration, golden, security, ...), not a closed set: it grows
+  { name = "test_kind", basic = "text", required = true, label = "tests.case.kind" },
+  { name = "rows", basic = "reference", target = "TestRow", multiple = true, owned = true, label = "tests.case.rows" },
+  # a hand-written test file the case only REFERENCES (it stays in its crate and is never written here)
+  { name = "reference_file", basic = "text", label = "tests.case.reference-file" },
+  # the marked file a generator wrote for this case (read only: set by the writer)
+  { name = "generated_file", basic = "text", read_only = true, label = "tests.case.generated-file" },
+]
+
+[[kinds]]
+kind = "test-rows"
+ai_access = "no"
+object = "TestRow"
+names = "name"
+label = "tests.row"
+sets = []
+# one row of a case: the inputs and the expected values (value objects: each is written as the value object of its kind, shown here as text until the value kinds are picked: card)
+field = [
+  { name = "name", basic = "text", required = true, label = "tests.row.name" },
+  { name = "inputs", basic = "text", multiple = true, label = "tests.row.inputs" },
+  { name = "expected", basic = "text", multiple = true, label = "tests.row.expected" },
+]
+
+[[kinds]]
+kind = "test-suites"
+ai_access = "no"
+object = "TestSuite"
+names = "title"
+label = "tests.suite"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+words = [
+  { word = "create", human_only = true },
+  { word = "update", human_only = true },
+  { word = "delete", human_only = true, expect = "required", ask = "tests.ask.delete-suite" },
+]
+field = [
+  { name = "title", basic = "text", required = true, label = "tests.suite.title" },
+  { name = "cases", basic = "reference", target = "TestCase", multiple = true, label = "tests.suite.cases" },
+  # the profile a run of the suite uses (quick, picture, security, ...): a profile OBJECT, not a word
+  { name = "profile", basic = "reference", target = "Profile", label = "tests.suite.profile" },
+]
+
+[[kinds]]
+kind = "test-results"
+ai_access = "no"
+object = "TestResult"
+names = "outcome"
+label = "tests.result"
+sets = []
+# written only by the run side (a build run runs many cases): no write word of a person
+field = [
+  { name = "case", basic = "reference", target = "TestCase", required = true, read_only = true, label = "tests.result.case" },
+  { name = "run", basic = "reference", target = "Run", required = true, read_only = true, label = "tests.result.run" },
+  { name = "outcome", basic = "choice", choices = ["pass", "fail", "skipped"], required = true, read_only = true, label = "tests.result.outcome" },
+  { name = "duration", basic = "duration", read_only = true, label = "tests.result.duration" },
+  { name = "at", basic = "dateTime", read_only = true, label = "tests.result.at" },
+  # the findings of the ONE finding kind (the same kind the diagnostics of a build run use)
+  { name = "findings", basic = "reference", target = "Finding", multiple = true, read_only = true, label = "tests.result.findings" },
+]
