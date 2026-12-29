@@ -37,6 +37,8 @@ field = [
   # the kind of the case is a key of the registry of test kinds (unit, integration, golden, security, ...), not a closed set: it grows
   { name = "testKind", basic = "text", required = true, label = "tests.case.kind" },
   { name = "rows", basic = "reference", target = "TestRow", multiple = true, owned = true, label = "tests.case.rows" },
+  # what the rows call: empty = the free function named like the case title; `Type::method` = a method or a constructor of the crate (one uppercase type name, one lowercase method name), whose rows expect a verdict (r:ok, r:err, r:some, r:none)
+  { name = "subject", basic = "text", label = "tests.case.subject" },
   # a hand-written test file the case only REFERENCES (it stays in its crate and is never written here)
   { name = "referenceFile", basic = "text", label = "tests.case.reference-file" },
   # the marked file a generator wrote for this case (read only: set by the writer)

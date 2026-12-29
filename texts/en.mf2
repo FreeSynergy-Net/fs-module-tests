@@ -8,6 +8,7 @@ tests.case.crate = Crate
 tests.case.file = File
 tests.case.kind = Kind of test
 tests.case.rows = Rows
+tests.case.subject = Method or constructor tested
 tests.case.reference-file = Hand-written test file
 tests.case.generated-file = Generated test file
 tests.row = Row
