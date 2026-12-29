@@ -1,6 +1,6 @@
 # Source of the tests module's catalog (`fs-blueprint commands`): test cases, their rows, suites and results as DATA on the object layer.
 # Shape (plan fs-environment §7.2): a case names WHAT it tests (program, crate, file) and holds a TABLE of row objects (inputs, expected); no free Rust text
-# lives in the database (a hand-written test file stays in its crate and a case may only REFERENCE it, `reference_file`). A generator operator writes a
+# lives in the database (a hand-written test file stays in its crate and a case may only REFERENCE it, `referenceFile`). A generator operator writes a
 # suite into a marked, generated test file whose header carries the digest of the database content; a check refuses a differing or hand-edited file
 # (second head, not here). Running is fs-module-build (local) or fs-module-runners; a result is its own kind because one build run runs many cases.
 # 0.1.0 DECLARES NO NATIVES: the kinds and their create/update/delete words only. Every kind carries `ai_access = "no"` (fail closed); a case of kind
@@ -35,12 +35,12 @@ field = [
   { name = "crate", basic = "text", label = "tests.case.crate" },
   { name = "file", basic = "text", label = "tests.case.file" },
   # the kind of the case is a key of the registry of test kinds (unit, integration, golden, security, ...), not a closed set: it grows
-  { name = "test_kind", basic = "text", required = true, label = "tests.case.kind" },
+  { name = "testKind", basic = "text", required = true, label = "tests.case.kind" },
   { name = "rows", basic = "reference", target = "TestRow", multiple = true, owned = true, label = "tests.case.rows" },
   # a hand-written test file the case only REFERENCES (it stays in its crate and is never written here)
-  { name = "reference_file", basic = "text", label = "tests.case.reference-file" },
+  { name = "referenceFile", basic = "text", label = "tests.case.reference-file" },
   # the marked file a generator wrote for this case (read only: set by the writer)
-  { name = "generated_file", basic = "text", read_only = true, label = "tests.case.generated-file" },
+  { name = "generatedFile", basic = "text", read_only = true, label = "tests.case.generated-file" },
 ]
 
 [[kinds]]
